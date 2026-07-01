@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Them Known — Shelby County Jail Memorial (Wireframe)</title>
+<style>
+:root{
+  --ink:#1c1a17;        /* near-black warm */
+  --ink-soft:#4a453e;
+  --paper:#f4f0e8;      /* bone */
+  --paper-dim:#e9e3d6;
+  --line:#d8d0be;
+  --accent:#7d2b2b;     /* muted memorial oxblood */
+  --accent-soft:#a85c4c;
+  --gold:#b08d4f;       /* candle */
+  --card:#fbf9f4;
+  --shadow:rgba(28,26,23,.10);
+  --serif:'Iowan Old Style','Palatino Linotype','Palatino',Georgia,serif;
+  --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- NAV BAR ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:70px;display:flex;align-items:center;
+  background:transparent;
+  transition:background .3s ease, box-shadow .3s ease, height .3s ease;
+}
+.nav.scrolled{
+  background:var(--paper);
+  box-shadow:0 1px 0 var(--line), 0 6px 24px rgba(28,26,23,.06);
+  height:60px;
+}
+.nav .nav-inner{
+  max-width:1180px;margin:0 auto;padding:0 28px;width:100%;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.nav-logo .mark{
+  width:38px;height:38px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-logo .mark img{width:100%;height:100%;object-fit:contain;display:block}
+.nav-logo .wordmark{font-family:var(--serif);font-size:19px;line-height:1;color:var(--ink)}
+.nav-logo .wordmark small{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{
+  font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:.02em;
+  color:var(--ink);text-decoration:none;transition:color .16s;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav.scrolled .nav-links{display:none}
+@media(max-width:720px){.nav-links{display:none}.nav .nav-burger{display:flex}}
+.nav-cta{
+  font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.03em;
+  padding:11px 22px;border-radius:2px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;
+  transition:all .18s ease;
+}
+.nav-cta:hover{background:#621f1f;border-color:#621f1f}
+/* hamburger — hidden until scrolled */
+.nav-burger{
+  width:44px;height:44px;border:1px solid var(--line);background:transparent;
+  border-radius:2px;cursor:pointer;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.nav.scrolled .nav-burger{display:flex}
+.nav-burger span{display:block;width:20px;height:2px;background:var(--ink);transition:all .2s}
+.menu-open .nav-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-open .nav-burger span:nth-child(2){opacity:0}
+.menu-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* slide-in menu panel */
+.menu-panel{
+  position:fixed;top:0;right:0;bottom:0;z-index:210;width:min(340px,84vw);
+  background:var(--paper);box-shadow:-14px 0 40px rgba(28,26,23,.16);
+  transform:translateX(100%);transition:transform .3s ease;
+  padding:88px 34px 34px;display:flex;flex-direction:column;gap:4px;
+}
+.menu-open .menu-panel{transform:translateX(0)}
+.menu-panel a{
+  font-family:var(--serif);font-size:22px;color:var(--ink);text-decoration:none;
+  padding:14px 0;border-bottom:1px solid var(--line);transition:color .16s;
+}
+.menu-panel a:hover{color:var(--accent)}
+.menu-panel .menu-cta{
+  margin-top:20px;border:none;text-align:center;background:var(--accent);color:#fff;
+  border-radius:2px;font-family:var(--sans);font-size:15px;font-weight:600;padding:15px;
+}
+.menu-panel .menu-cta:hover{background:#621f1f;color:#fff}
+.menu-scrim{
+  position:fixed;inset:0;z-index:205;background:rgba(28,26,23,.4);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.menu-open .menu-scrim{opacity:1;pointer-events:auto}
+.menu-close{
+  position:absolute;top:24px;right:24px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:transparent;cursor:pointer;font-size:20px;color:var(--ink-soft);
+}
+.menu-close:hover{background:var(--ink);color:var(--paper)}
+
+/* back-to-top */
+.to-top{
+  position:fixed;bottom:26px;right:26px;z-index:190;
+  width:48px;height:48px;border-radius:50%;
+  background:var(--ink);color:var(--paper);border:none;cursor:pointer;
+  font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 22px rgba(28,26,23,.28);
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:opacity .25s ease, transform .25s ease, background .16s;
+}
+.to-top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+.to-top:hover{background:var(--accent)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+section{scroll-margin-top:80px}
+
+/* ---------- HEADER ---------- */
+.hero{
+  padding:150px 0 90px;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(125,43,43,.06), transparent 60%),
+    var(--paper);
+  text-align:center;
+}
+.eyebrow{
+  font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:26px;
+}
+.hero h1{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(52px,9vw,104px);
+  line-height:.98;
+  letter-spacing:-.01em;
+  margin-bottom:24px;
+}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero .sub{
+  font-family:var(--serif);
+  font-size:clamp(19px,2.4vw,26px);
+  font-style:italic;
+  color:var(--ink-soft);
+  max-width:720px;margin:0 auto 40px;
+  line-height:1.45;
+}
+.btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{
+  font-family:var(--sans);font-size:14px;font-weight:600;
+  letter-spacing:.03em;
+  padding:14px 28px;border-radius:2px;
+  border:1px solid var(--ink);
+  background:transparent;color:var(--ink);
+  cursor:pointer;text-decoration:none;display:inline-block;
+  transition:all .18s ease;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#621f1f;border-color:#621f1f}
+
+/* ---------- INTRO ---------- */
+.intro{padding:96px 0;border-bottom:1px solid var(--line)}
+.intro .inner{max-width:820px;margin:0 auto}
+.intro .lead{
+  font-family:var(--serif);
+  font-size:clamp(24px,3.4vw,36px);
+  line-height:1.4;letter-spacing:-.01em;
+  margin-bottom:32px;
+}
+.intro .lead strong{color:var(--accent);font-weight:600}
+.intro p{font-size:18px;color:var(--ink-soft);margin-bottom:20px;max-width:720px}
+.count-inline{
+  font-family:var(--serif);font-style:italic;
+  color:var(--accent);font-weight:600;
+}
+
+/* ---------- MEMORIAL ---------- */
+.memorial{padding:90px 0;background:var(--paper-dim);border-bottom:1px solid var(--line)}
+.sec-head{text-align:center;max-width:760px;margin:0 auto 20px}
+.sec-label{
+  font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:16px;
+}
+.sec-head h2{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(34px,5vw,54px);line-height:1.05;margin-bottom:20px;
+}
+.care{
+  max-width:680px;margin:0 auto 30px;text-align:center;
+  font-size:17px;color:var(--ink-soft);
+}
+.mem-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+.btn.small{padding:11px 20px;font-size:13px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:26px 24px;
+}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+.person{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:3px;
+  overflow:hidden;cursor:pointer;
+  position:relative;
+  transition:transform .2s ease,box-shadow .2s ease;
+  display:flex;flex-direction:column;
+}
+.person:hover{transform:translateY(-4px);box-shadow:0 14px 34px var(--shadow)}
+.portrait{
+  aspect-ratio:1/1;width:100%;
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#e7dfd0,#d8ccb6);
+  display:flex;align-items:center;justify-content:center;
+}
+.portrait svg{width:64%;height:64%;opacity:.55}
+.portrait .ph-label{
+  position:absolute;bottom:8px;left:0;right:0;text-align:center;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-soft);opacity:.6;
+}
+.p-body{padding:16px 16px 18px}
+.p-name{font-family:var(--serif);font-size:20px;line-height:1.15;margin-bottom:8px}
+.p-meta{font-size:13px;color:var(--ink-soft);line-height:1.5}
+.p-meta .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0}
+.p-meta .row:first-child{border-top:none}
+.p-meta .k{color:#8a8272;letter-spacing:.02em}
+.p-meta .v{text-align:right;font-weight:500;color:var(--ink)}
+
+/* hover card language */
+.cardlang{
+  position:absolute;inset:0;
+  background:rgba(28,26,23,.93);color:var(--paper);
+  padding:22px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+  font-family:var(--serif);font-size:15px;line-height:1.5;
+}
+.person:hover .cardlang{opacity:1}
+.cardlang .cl-quote{font-style:italic}
+.cardlang .cl-attrib{font-family:var(--sans);font-style:normal;font-size:12px;color:var(--gold);margin-top:10px;letter-spacing:.02em}
+
+.cardlang .cl-tag{
+  margin-top:16px;font-family:var(--sans);font-style:normal;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);
+}
+
+/* ---------- DATA BLOCK ---------- */
+.data{padding:100px 0;background:var(--ink);color:var(--paper);border-bottom:1px solid #000}
+.data .sec-label{color:var(--gold)}
+.data h2{color:var(--paper)}
+.data .sec-head p{color:#b8b0a2;font-size:17px;max-width:640px;margin:0 auto}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  margin-top:56px;background:#2a2723;border:1px solid #2a2723;
+}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--ink);padding:40px 26px;text-align:center}
+.stat .num{
+  font-family:var(--serif);font-size:clamp(40px,5vw,60px);
+  line-height:1.02;color:#fff;margin-bottom:14px;min-height:64px;
+  display:flex;align-items:center;justify-content:center;
+}
+.stat .num .accent{color:var(--accent-soft)}
+.stat .lab{font-size:14px;color:#c6bfb2;line-height:1.4}
+
+/* ---------- CAROUSELS ---------- */
+.strip{padding:86px 0;border-bottom:1px solid var(--line)}
+.strip .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;gap:20px;flex-wrap:wrap}
+.strip .top h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,44px)}
+.strip .top .sec-label{margin-bottom:10px}
+.car-nav{display:flex;gap:8px}
+.car-btn{
+  width:44px;height:44px;border:1px solid var(--ink);background:transparent;
+  border-radius:50%;cursor:pointer;font-size:18px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:all .16s;
+}
+.car-btn:hover{background:var(--ink);color:var(--paper)}
+.carousel{display:flex;gap:22px;overflow-x:auto;scroll-behavior:smooth;padding-bottom:8px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.tile{
+  flex:0 0 calc((100% - 66px)/4);min-width:230px;
+  text-decoration:none;color:inherit;
+  transition:transform .18s;
+}
+@media(max-width:900px){.tile{flex:0 0 calc((100% - 22px)/2)}}
+@media(max-width:560px){.tile{flex:0 0 82%}}
+.tile:hover{transform:translateY(-3px)}
+.tile .thumb{
+  aspect-ratio:1/1;border-radius:3px;overflow:hidden;margin-bottom:14px;
+  background:linear-gradient(150deg,#e7dfd0,#cdbfa6);
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);position:relative;
+}
+.tile .thumb .ph{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);opacity:.55}
+.tile .thumb svg{width:40%;height:40%;opacity:.4;position:absolute}
+.news .tile .thumb{background:linear-gradient(150deg,#dfe2df,#c3cbc0)}
+.tile h3{font-family:var(--serif);font-size:19px;font-weight:400;line-height:1.25;margin-bottom:6px}
+.tile .src{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+.tile p{font-size:14px;color:var(--ink-soft);line-height:1.5}
+
+/* ---------- ABOUT ---------- */
+.about{padding:96px 0;background:var(--paper-dim);border-bottom:1px solid var(--line)}
+.about .cols{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+@media(max-width:820px){.about .cols{grid-template-columns:1fr;gap:40px}}
+.about h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,44px);margin-bottom:22px;line-height:1.1}
+.about p{font-size:17px;color:var(--ink-soft);margin-bottom:18px}
+.about .who{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:34px}
+.about .who h3{font-family:var(--serif);font-size:24px;font-weight:400;margin-bottom:14px}
+
+/* ---------- ACTION ---------- */
+.action{padding:110px 0;background:var(--accent);color:#fff;text-align:center}
+.action .sec-label{color:#f0d9c9}
+.action h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5.5vw,60px);line-height:1.05;margin-bottom:22px;max-width:820px;margin-inline:auto}
+.action p{font-size:19px;color:#f4e4dc;max-width:620px;margin:0 auto 40px}
+.action .btn{border-color:#fff;color:#fff}
+.action .btn:hover{background:#fff;color:var(--accent)}
+.action .btn.primary{background:#fff;color:var(--accent);border-color:#fff}
+.action .btn.primary:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--ink);color:#c6bfb2;padding:70px 0 44px}
+footer .cols{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:44px}
+.footer-mark{width:44px;height:44px;object-fit:contain;display:block;margin-bottom:14px;opacity:.95}
+footer .brand{font-family:var(--serif);font-size:26px;color:#fff;margin-bottom:12px}
+footer .brand em{font-style:italic;color:var(--accent-soft)}
+footer p{font-size:14px;max-width:340px;line-height:1.6}
+footer .col h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+footer .col a{display:block;color:#c6bfb2;text-decoration:none;font-size:14px;margin-bottom:10px}
+footer .col a:hover{color:#fff}
+footer .base{border-top:1px solid #34302a;padding-top:26px;font-size:12px;color:#8a8272;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* ---------- PROFILE OVERLAY ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:150;
+  background:rgba(20,18,16,.55);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+  overflow-y:auto;padding:40px 20px;
+}
+.overlay.open{opacity:1;pointer-events:auto}
+.profile{
+  max-width:1000px;margin:20px auto;background:var(--paper);
+  border-radius:4px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);
+}
+.profile-top{padding:26px 40px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.back-btn{
+  font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.04em;
+  background:transparent;border:none;cursor:pointer;color:var(--accent);
+  display:flex;align-items:center;gap:8px;padding:8px 4px;
+}
+.back-btn:hover{color:var(--ink)}
+.close-x{background:none;border:1px solid var(--line);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;color:var(--ink-soft)}
+.close-x:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.profile-grid{display:grid;grid-template-columns:340px 1fr;gap:0}
+@media(max-width:760px){.profile-grid{grid-template-columns:1fr}}
+.profile-left{padding:40px;border-right:1px solid var(--line)}
+@media(max-width:760px){.profile-left{border-right:none;border-bottom:1px solid var(--line)}}
+.profile-portrait{
+  aspect-ratio:1/1;border-radius:3px;margin-bottom:24px;
+  background:linear-gradient(160deg,#e7dfd0,#d3c5ad);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:1px solid var(--line);
+}
+.profile-portrait svg{width:56%;height:56%;opacity:.5}
+.profile-portrait .ph-label{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);opacity:.6}
+.profile-left h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;margin-bottom:6px}
+.profile-left .yrs{color:var(--accent);font-family:var(--serif);font-style:italic;font-size:18px;margin-bottom:22px}
+.detail-list{border-top:1px solid var(--line)}
+.detail-list .d{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.detail-list .d .k{color:#8a8272;letter-spacing:.02em}
+.detail-list .d .v{text-align:right;font-weight:500;max-width:60%}
+.profile-right{padding:40px}
+.profile-right .rlabel{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px}
+.profile-right .summary{font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--ink);margin-bottom:28px}
+.profile-right .summary p{margin-bottom:14px}
+.profile-right .summary .attrib{font-style:italic;color:var(--accent);font-size:15px;margin-top:-4px}
+.profile-right .none{color:var(--ink-soft);font-style:italic}
+.link-btns{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.link-btns a{
+  border:1px solid var(--ink);border-radius:2px;padding:12px 18px;
+  text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;
+  display:flex;justify-content:space-between;align-items:center;transition:all .16s;
+}
+.link-btns a:hover{background:var(--ink);color:var(--paper)}
+.profile-care{margin-top:30px;padding:20px;background:var(--paper-dim);border-radius:3px;font-size:14px;color:var(--ink-soft);line-height:1.55}
+body.locked{overflow:hidden}
+
+/* ---------- FORM MODALS ---------- */
+.modal-scrim{
+  position:fixed;inset:0;z-index:220;
+  background:rgba(20,18,16,.55);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+  overflow-y:auto;padding:40px 20px;
+  display:flex;align-items:flex-start;justify-content:center;
+}
+.modal-scrim.open{opacity:1;pointer-events:auto}
+.modal{
+  display:none;position:relative;
+  width:100%;max-width:560px;margin:24px auto;
+  background:var(--paper);border-radius:5px;
+  box-shadow:0 30px 80px rgba(0,0,0,.4);
+  padding:44px 44px 36px;
+}
+.modal.active{display:block}
+@media(max-width:560px){.modal{padding:36px 24px 28px}}
+.modal-x{
+  position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);background:transparent;cursor:pointer;font-size:19px;color:var(--ink-soft);
+}
+.modal-x:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.modal-eyebrow{
+  font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:14px;
+}
+.modal-title{
+  font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.12;
+  color:var(--ink);margin-bottom:14px;padding-right:30px;
+}
+.modal-lead{font-size:15px;line-height:1.55;color:var(--ink-soft);margin-bottom:26px}
+.field{margin-bottom:18px}
+.field.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:480px){.field.two{grid-template-columns:1fr}}
+.field label{
+  display:block;font-family:var(--sans);font-size:13px;font-weight:600;
+  color:var(--ink);margin-bottom:7px;letter-spacing:.01em;
+}
+.field label .opt{font-weight:400;color:#9a927f;font-size:12px;text-transform:none;letter-spacing:0}
+.field input, .field textarea{
+  width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:11px 13px;transition:border-color .15s, box-shadow .15s;
+}
+.field input::placeholder, .field textarea::placeholder{color:#a9a08c}
+.field input:focus, .field textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(125,43,43,.10);
+}
+.field textarea{resize:vertical;min-height:90px;line-height:1.5}
+.field-err{display:none;color:var(--accent);font-size:13px;margin-top:6px;font-weight:500}
+.field-err.show{display:block}
+.check{
+  display:flex;align-items:flex-start;gap:10px;cursor:pointer;
+  font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin:6px 0 4px;
+}
+.check input{margin-top:3px;flex:0 0 auto;accent-color:var(--accent)}
+.modal-actions{
+  display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+  padding-top:20px;border-top:1px solid var(--line);
+}
+@media(max-width:480px){.modal-actions{flex-direction:column-reverse}.modal-actions .btn{width:100%;text-align:center}}
+.modal-fine{font-size:12px;color:#a49b87;text-align:center;margin-top:14px;font-style:italic}
+.modal-thanks{display:none;text-align:center;padding:14px 6px 6px}
+.modal-thanks.active{display:block}
+.thanks-mark{
+  width:60px;height:60px;border-radius:50%;margin:0 auto 22px;
+  background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+}
+.modal-thanks h3{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink);margin-bottom:14px}
+.modal-thanks p{font-size:15px;line-height:1.6;color:var(--ink-soft);max-width:420px;margin:0 auto 26px}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo" onclick="scrollTop(event)">
+      <span class="mark"><img src="data:image/png;base64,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" alt="Just City"></span>
+      <span class="wordmark">Just City<small>Memphis</small></span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#intro">Learn more</a>
+        <a href="#memorial">Memorial</a>
+        <a href="#data">Data</a>
+      </div>
+      <a href="#action" class="nav-cta">Take action</a>
+      <button class="nav-burger" aria-label="Open menu" onclick="openMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="menu-scrim" onclick="closeMenu()"></div>
+<aside class="menu-panel" id="menuPanel" aria-hidden="true">
+  <button class="menu-close" aria-label="Close menu" onclick="closeMenu()">×</button>
+  <a href="#intro" onclick="closeMenu()">Learn more</a>
+  <a href="#memorial" onclick="closeMenu()">The Memorial</a>
+  <a href="#data" onclick="closeMenu()">Data</a>
+  <a href="#action" onclick="closeMenu()">Take action</a>
+  <a href="https://justcity.org" onclick="closeMenu()">About Just City</a>
+  <a href="#action" class="menu-cta" onclick="closeMenu()">Add your name</a>
+</aside>
+
+<button class="to-top" id="toTop" aria-label="Back to top" onclick="scrollTop(event)">↑</button>
+
+<!-- 1. HEADER -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">A Community Memorial · Shelby County, Memphis</div>
+    <h1>Make Them<br><em>Known</em></h1>
+    <p class="sub">They were jailed solely because they couldn't afford to buy their freedom — waiting for a day in court that never came. We honor them by ending what killed them.</p>
+    <div class="btn-row">
+      <a href="#intro" class="btn">Learn more</a>
+      <a href="#memorial" class="btn primary">The Memorial</a>
+      <a href="#action" class="btn">Take action</a>
+    </div>
+  </div>
+</header>
+
+<!-- 2. INTRODUCTION -->
+<section class="intro" id="intro">
+  <div class="wrap"><div class="inner">
+    <p class="lead">Since <span class="count-inline">2018</span>, 68 people have died inside the Shelby County Jail. <strong>Jailed simply because they could not afford to buy their freedom.</strong></p>
+    <p>They were parents, children, neighbors, and friends. They should have been picking a child up from daycare, making it home to see a parent, sleeping in their own bed. Instead they died in the county's care.</p>
+    <p>These deaths are the most visible consequence of ordinary decisions: budgets approved without scrutiny, a healthcare contract renewed without results, warnings met with silence, and a system that treats waiting for trial as a sentence of its own. It is the same bureaucratic failure everyone in Memphis knows too well — with infinitely higher stakes.</p>
+    <p>We can do better, and we must. This memorial holds each person as a full life, not a headline — and makes the case for the everyday freedom that should still be theirs.</p>
+  </div></div>
+</section>
+
+<!-- 3. THE MEMORIAL -->
+<section class="memorial" id="memorial">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-label">The Memorial</div>
+      <h2>Say their names</h2>
+    </div>
+    <p class="care">Every person here was someone's whole world, and many of their families are still searching for answers. Please move through this wall with the care you would want for your own. These are real people — this is a place to remember them.</p>
+    <div class="mem-actions">
+      <button class="btn small" onclick="openModal('note')">Leave a note in memory</button>
+      <button class="btn small primary" onclick="openModal('reach')">Did you know someone here? Reach out</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- 4. DATA BLOCK -->
+<section class="data" id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-label">What the numbers hold</div>
+      <h2>A pattern, not a coincidence</h2>
+      <p>Behind every figure is a person. Together they describe a system failing the same people, the same way.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">68</div><div class="lab">people have died in custody since the current sheriff took office</div></div>
+      <div class="stat"><div class="num"><span class="accent">9 in 10</span></div><div class="lab">were Black, in a county where Black residents are about half the population</div></div>
+      <div class="stat"><div class="num">Nearly<br>all</div><div class="lab">were held pretrial — waiting for a court date, not serving a sentence</div></div>
+      <div class="stat"><div class="num"><span class="accent">1 in 3</span></div><div class="lab">deaths were suicide or otherwise mental-health related</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. RESOURCES -->
+<section class="strip resources">
+  <div class="wrap">
+    <div class="top">
+      <div><div class="sec-label">Resources</div><h2>Understand it. Then act on it.</h2></div>
+      <div class="car-nav">
+        <button class="car-btn" onclick="scrollStrip('res',-1)">‹</button>
+        <button class="car-btn" onclick="scrollStrip('res',1)">›</button>
+      </div>
+    </div>
+    <div class="carousel" id="res"></div>
+  </div>
+</section>
+
+<!-- 6. NEWS -->
+<section class="strip news">
+  <div class="wrap">
+    <div class="top">
+      <div><div class="sec-label">In the news</div><h2>Memphis is already reporting this</h2></div>
+      <div class="car-nav">
+        <button class="car-btn" onclick="scrollStrip('news',-1)">‹</button>
+        <button class="car-btn" onclick="scrollStrip('news',1)">›</button>
+      </div>
+    </div>
+    <div class="carousel news" id="news"></div>
+  </div>
+</section>
+
+<!-- 7. ABOUT -->
+<section class="about">
+  <div class="wrap"><div class="cols">
+    <div>
+      <div class="sec-label">About this effort</div>
+      <h2>Built with Just City</h2>
+      <p>For more than a decade, Just City has worked to make Memphis's legal system fairer, more transparent, and more humane — running a bail fund, watching the courts, and standing with the people the system treats as disposable.</p>
+      <p>This memorial grew out of the work to support the people lost inside the Shelby County Jail and their surviving family members. It is built to keep gathering names, to keep telling the truth plainly, and to keep the pressure where it belongs: on the decisions, and the people who make them.</p>
+    </div>
+    <div class="who">
+      <h3>Why a memorial, and why now</h3>
+      <p>Nobody believes people should die waiting for a trial. That isn't a left or right idea — it's a human one. This memorial states the facts and lets the wall of names do the rest, so the people we've lost stay visible long after the vigil ends.</p>
+      <p style="margin-bottom:0"><a href="https://justcity.org/jail" style="color:var(--accent);font-weight:600;text-decoration:none">Learn more about Just City's jail work →</a></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 8. ACTION -->
+<section class="action" id="action">
+  <div class="wrap">
+    <div class="sec-label">Take action</div>
+    <h2>Make them known — and make it stop</h2>
+    <p>Leave a note for someone we've lost. Reach out if you knew them. Watch the courts where these decisions are made. Stand with Just City.</p>
+    <div class="btn-row">
+      <button class="btn primary" onclick="openModal('note')">Leave a note in memory</button>
+      <button class="btn" onclick="openModal('reach')">Reach out</button>
+      <a class="btn" href="https://www.justcity.org/courtwatch" target="_blank" rel="noopener">Court watch</a>
+      <a class="btn" href="https://www.justcity.org" target="_blank" rel="noopener">Support Just City</a>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img class="footer-mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAa8AAAHjCAYAAACU8ZAWAAAwVElEQVR4nO3deaC1Y73/8ffXUIaKOs2KJmk4JWlSHSUNp8mhzKEIZTyhQYUGkYYTMpUSkiFERdGkQRFN4vAjmjQrIjPP4/P747q3s217P89ae6+1v9e11uf1V3k8e33sZz/rs+77vq7vFZJ2Bt6EmZlZG25aClgJWDM7iZmZWY9uWCI7gZmZWb9cXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWnKWyAwC/BbbPDmFmZj17LbBrZoAayuumiPh2dggzM+uNpFWzM/i2oZmZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNWSo7QA0kfRxYOTuHVefLEXFC1otLejBweNbrW9X2iYjLs0NkcnkVLweelh3CqvPr5NdfDtgoOYPV6ZPZAbL5tqGZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzXF5mZlZc1xeZmbWHJeXmZk1x+VlZmbNcXmZmVlzXF5mZtYcl5eZmTXH5WVmZs1xeZmZWXNcXmZm1hyXl5mZNcflZWZmzVkqO4AB8Ffgq9khKrQe8PDsEGPuVOC67BCVWRn4z+wQ487lVYerIuIt2SFqI+kpuLyyfTAiLskOURNJr8bllc63Dc3MrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5S2UHqMTbgRUSX/8fia9tZv35ObBxcobLk18/ncsLiIhvZmcwszZExF+AU7JzjDvfNjQzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPyMjOz5ri8zMysOS4vMzNrjsvLzMya4/IyM7PmuLzMzKw5Li8zM2uOy8vMzJrj8jIzs+a4vMzMrDkuLzMza47Ly8zMmuPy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" alt="Just City">
+        <div class="brand">Make Them <em>Known</em></div>
+        <p>A community memorial for the people who have died in the Shelby County Jail while awaiting their day in court.</p>
+      </div>
+      <div class="col">
+        <h4>The memorial</h4>
+        <a href="#memorial">The wall of names</a>
+        <a href="#intro">Why this exists</a>
+        <a href="#action">Leave a note</a>
+      </div>
+      <div class="col">
+        <h4>Act</h4>
+        <a href="#action">Add your name</a>
+        <a href="#action">Join the vigil</a>
+        <a href="#action">Court watch</a>
+        <a href="https://justcity.org">Support Just City</a>
+      </div>
+      <div class="col">
+        <h4>Connect</h4>
+        <a href="#">For families &amp; loved ones</a>
+        <a href="#">For press</a>
+        <a href="https://justcity.org">justcity.org</a>
+      </div>
+    </div>
+    <div class="base">
+      <span>© 2026 Just City · Memphis, TN · A memorial in partnership with Zealous</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== FORM MODALS ===== -->
+<div class="modal-scrim" id="modalScrim" onclick="if(event.target===this)closeModal()">
+
+  <!-- Leave a note in memory -->
+  <div class="modal" id="modal-note" role="dialog" aria-modal="true">
+    <button class="modal-x" aria-label="Close" onclick="closeModal()">×</button>
+    <div class="modal-eyebrow">A note in memory</div>
+    <h3 class="modal-title">Leave something for those we've lost</h3>
+    <p class="modal-lead">Share a memory, a message, or a few words of care. With the family's permission, notes may appear on the memorial. Nothing is posted without review.</p>
+
+    <div class="modal-body" id="note-form">
+      <div class="field">
+        <label>Who is this note for? <span class="opt">optional</span></label>
+        <input type="text" id="note-person" placeholder="A name from the memorial, or leave blank for everyone">
+      </div>
+      <div class="field">
+        <label>Your note</label>
+        <textarea id="note-text" rows="5" placeholder="What would you like to say?"></textarea>
+        <div class="field-err" id="note-text-err">Please add a few words before sharing.</div>
+      </div>
+      <div class="field two">
+        <div>
+          <label>Your name <span class="opt">optional</span></label>
+          <input type="text" id="note-name" placeholder="How you'd like to sign it">
+        </div>
+        <div>
+          <label>Email <span class="opt">optional</span></label>
+          <input type="email" id="note-email" placeholder="If you'd like a reply">
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="note-consent">
+        <span>I understand a person will review this before anything is shared publicly.</span>
+      </label>
+      <div class="field-err" id="note-consent-err">Please confirm to continue.</div>
+      <div class="modal-actions">
+        <button class="btn small" onclick="closeModal()">Cancel</button>
+        <button class="btn small primary" onclick="submitNote()">Share this note</button>
+      </div>
+    </div>
+
+    <div class="modal-thanks" id="note-thanks">
+      <div class="thanks-mark">✓</div>
+      <h3>Thank you for remembering them.</h3>
+      <p>Your note has been received. A member of the Just City team will review it with care before anything is shared.</p>
+      <button class="btn small primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Did you know someone here? Reach out -->
+  <div class="modal" id="modal-reach" role="dialog" aria-modal="true">
+    <button class="modal-x" aria-label="Close" onclick="closeModal()">×</button>
+    <div class="modal-eyebrow">For families &amp; loved ones</div>
+    <h3 class="modal-title">If you knew someone here, we want to reach you</h3>
+    <p class="modal-lead">This memorial belongs to the people who loved them. If one of these names is your family or friend, Just City would be honored to connect — to correct the record, add a photo or memory, or simply to be in touch. Whatever you share stays private unless you tell us otherwise.</p>
+
+    <div class="modal-body" id="reach-form">
+      <div class="field two">
+        <div>
+          <label>Your name</label>
+          <input type="text" id="reach-name" placeholder="First and last">
+          <div class="field-err" id="reach-name-err">Please add your name.</div>
+        </div>
+        <div>
+          <label>Your relationship <span class="opt">optional</span></label>
+          <input type="text" id="reach-rel" placeholder="e.g. mother, brother, friend">
+        </div>
+      </div>
+      <div class="field">
+        <label>Who did you know? <span class="opt">optional</span></label>
+        <input type="text" id="reach-person" placeholder="Their name">
+      </div>
+      <div class="field two">
+        <div>
+          <label>Email</label>
+          <input type="email" id="reach-email" placeholder="you@email.com">
+          <div class="field-err" id="reach-email-err">Please add an email so we can reach you.</div>
+        </div>
+        <div>
+          <label>Phone <span class="opt">optional</span></label>
+          <input type="tel" id="reach-phone" placeholder="If you'd prefer a call">
+        </div>
+      </div>
+      <div class="field">
+        <label>Anything you'd like to share <span class="opt">optional</span></label>
+        <textarea id="reach-msg" rows="4" placeholder="A memory, a correction, a photo you'd like to add, or just hello."></textarea>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="reach-consent">
+        <span>It's okay for Just City to contact me about this memorial.</span>
+      </label>
+      <div class="field-err" id="reach-consent-err">Please confirm so we know we can reach you.</div>
+      <div class="modal-actions">
+        <button class="btn small" onclick="closeModal()">Cancel</button>
+        <button class="btn small primary" onclick="submitReach()">Send privately</button>
+      </div>
+    </div>
+
+    <div class="modal-thanks" id="reach-thanks">
+      <div class="thanks-mark">✓</div>
+      <h3>Thank you for reaching out.</h3>
+      <p>Your message has come straight to the Just City team. Someone will be in touch soon, privately and with care.</p>
+      <button class="btn small primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeProfile()">
+  <div class="profile" id="profile"></div>
+</div>
+<script>
+/* nav scroll state + back-to-top */
+const nav=document.getElementById('nav');
+const toTop=document.getElementById('toTop');
+function onScroll(){
+  const y=window.scrollY;
+  if(y>60){ nav.classList.add('scrolled'); } else { nav.classList.remove('scrolled'); closeMenu(); }
+  if(y>500){ toTop.classList.add('show'); } else { toTop.classList.remove('show'); }
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+function openMenu(){ document.body.classList.add('menu-open'); document.getElementById('menuPanel').setAttribute('aria-hidden','false'); }
+function closeMenu(){ document.body.classList.remove('menu-open'); document.getElementById('menuPanel').setAttribute('aria-hidden','true'); }
+function scrollTop(e){ if(e) e.preventDefault(); closeMenu(); window.scrollTo({top:0,behavior:'smooth'}); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
+
+const PEOPLE = [{"name": "Alex Wenrick", "dod": "Oct 08, 2021", "age": "31", "race": "White", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "para-fluorofentanyl", "location": "Shelby County Jail (201 Poplar)", "mh": "PTSD; Suicidal ideation; Psychosis", "links": [], "card": "Alex was found unresponsive in his cell at 201 Poplar. The cause of death was determined to be para-fluorofentanyl toxicity. He had a history of drug use and mental health issues, including post-traumatic stress disorder, psychosis and suicidal ideation. He served as an Infantryman in the 3rd Battalion, 15th Infantry Regiment of Fort Stewart, GA. He loved music, art and nature. Alex will be dearly missed by friends, family and loved ones for his generous spirit, sense of humor and love of life.", "notes": "Wenrick was found unresponsive in his cell at 201 Poplar. The", "memorial": "Alex loved music, art, and nature, and served as an Infantryman at Fort Stewart, Georgia. He is dearly missed by friends, family, and loved ones for his generous spirit, his sense of humor, and his love of life.", "attribution": ""}, {"name": "Antonio Davis", "dod": "Feb 22, 2022", "age": "33", "race": "Black", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "methamphetamine", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Antonio was found unresponsive in his cell at 201 Poplar by guards, then taken to Regional One where he was pronounced dead. The cause was determined to be acute methamphetamine toxicity with contributing hypertensive cardiovascular disease.", "notes": "Davis was found unresponsive in his cell at 201 Poplar by guards, then taken to Regional One where he was pronounced dead. The cause was determined to be acute methamphetamine toxicity with contributing hypertensive cardiovascular disease.", "memorial": "Antonio was found unresponsive in his cell at 201 Poplar and taken to Regional One, where he was pronounced dead. His death was ruled acute methamphetamine toxicity, with heart disease a contributing factor.", "attribution": ""}, {"name": "Antonio First", "dod": "Nov 01, 2025", "age": "40", "race": "Black", "sex": "Male", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": ["https://www.actionnews5.com/2025/11/04/community-responds-second-inmate-death-within-72-hours-shelby-county-jail/"], "card": "Antonio was discovered unresponsive in his cell.", "notes": "Antonio was discovered unresponsive in his cell.", "memorial": "The jail's record says only that Antonio was found unresponsive in his cell. Nothing more has been made public about how he died.", "attribution": ""}, {"name": "Antonio Golden", "dod": "May 01, 2023", "age": "27", "race": "Black", "sex": "Male", "cause": "Autopsy pending", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "", "notes": "Records indicate Golden was arrested on April 25, 2023, on charges of felony aggravated arson. His autopsy is pending.", "memorial": "Antonio's autopsy is still pending.", "attribution": ""}, {"name": "Avon Rollins", "dod": "Mar 31, 2023", "age": "39", "race": "Black", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "fentanyl", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Avon died of fentanyl toxicity.\n\n“Avon, I love you and miss you so much big bro. I will cherish our memories together, forever. Rest well.”", "notes": "", "memorial": "“Avon, I love you and miss you so much, big bro. I will cherish our memories together, forever. Rest well.”", "attribution": "— a loved one"}, {"name": "Bobby Sellers", "dod": "Nov 03, 2020", "age": "48", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "Bobby was discovered hanging, unresponsive in his cell.", "notes": "Sellers was discovered hanging unresponsive in his cell at 201 Poplar.", "memorial": "Bobby died by suicide, found hanging in his cell.", "attribution": ""}, {"name": "Carl Ewing", "dod": "Mar 15, 2018", "age": "59", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Refractory acute respiratory distress syndrome due to sepsis due to complications of methicillin-resistant staphylococcus aureus pneumonia", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Carl was taken to Regional One Health (ROH) from jail. He was diagnosed with pneumonia, sepsis and encephalopathy and died one month after admission to ROH. Atherosclerotic cardiovascular disease was a contributing factor.", "notes": "Ewing was taken to Regional One Health from jail. He was diagnosed with pneumonia, sepsis and encephalopathy and died one month after admission to ROH. Atherosclerotic cardiovascular disease was a contributing factor.", "memorial": "Carl was taken from the jail to Regional One Health, where he was diagnosed with pneumonia, sepsis, and encephalopathy. He died a month later.", "attribution": ""}, {"name": "Charles Johnson", "dod": "Nov 05, 2020", "age": "21", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "Bipolar disorder; Suicidal ideation", "links": [], "card": "Charles was discovered after attempting suicide by hanging in his cell. He was transported to a hospital, where he died five days later. His medical history included bipolar disorder and previous episodes of suicidal ideation and threats, including one just three weeks before his death.", "notes": "Johnson was discovered having attempted suicide by hanging with a sheet. He was taken to a hospital, where he died five days later. His medical history included bipolar disorder with previous suicidal ideation and threats, with one threat of suicide approximately three weeks before his death.", "memorial": "Charles lived with bipolar disorder and had been in crisis for weeks — including a suicide threat just three weeks earlier. He died by suicide, attempting to hang himself in his cell, and died in the hospital five days later. He was 21.", "attribution": ""}, {"name": "Christopher Petties", "dod": "Feb 05, 2023", "age": "35", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Intracranial hemorrhage due to hypertensive cardiovascular disease", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Christopher died at Regional One a day after collapsing at 201 Poplar. An autopsy found his death was caused by intracranial hemorrhage due to hypertensive cardiovascular disease with myocarditis and epicarditis contributing.", "notes": "Petties died at Regional One a day after collapsing at 201 Poplar. An autopsy found his death was caused by intracranial hemorrhage due to hypertensive cardiovascular disease with myocarditis and epicarditis contributing.", "memorial": "Christopher collapsed at 201 Poplar and died the next day at Regional One, of a brain hemorrhage brought on by untreated hypertensive heart disease.", "attribution": ""}, {"name": "Christopher Steele", "dod": "Nov 07, 2025", "age": "41", "race": "", "sex": "Male", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Christopher died at Regional One Hospital in the custody of SCSO. According to the sheriff's office, he had been receiving treatment since Nov. 1.\n\n“Well, we didn't find out anything until after our brother had passed away. That's when we got a phone call,” said his sister Janell.\n\n“So he was always the backbone for us, being the big brother of our family,” Janell said. “But it kind of sucks just to know that, I mean, between November 1st, to hear that your brother was unresponsive and in ICU... We weren't told anything.”", "notes": "Steele died at Regional One Hospital in the custody of SCSO. According to the sheriff's office, he had been receiving treatment for an undisclosed reason since Nov. 1.", "memorial": "“He was always the backbone for us, the big brother of our family,” his sister Janell said. Christopher had been in the hospital since November 1, but the family wasn't told until after he had passed. “We weren't told anything.”", "attribution": "— Janell, his sister"}, {"name": "Clinis Strong", "dod": "Dec 30, 2022", "age": "57", "race": "Black", "sex": "Male", "cause": "Autopsy pending", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Clinis died at Regional One with a variety of preexisting medical conditions, according to the sheriff's office.", "notes": "Strong died at Regional One with a variety of preexisting medical conditions, according to the sheriff’s office. An autopsy is pending.", "memorial": "Clinis died at Regional One. The Sheriff's Office attributed it to preexisting medical conditions; his autopsy is still pending.", "attribution": ""}, {"name": "Coltral Pondexter", "dod": "Jun 03, 2026", "age": "36", "race": "", "sex": "", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Regional One Hospital (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "The Shelby County Sheriff's office says that Coltral Pondexter suffered a “medical emergency” and later died at Regional One Hospital.", "notes": "The Shelby County Sheriff’s Office said Pondexter suffered a \"medical emergency\" and later died at Regional One Hospital. (Death reported June 3, 2026; added since the prior count.)", "memorial": "The Sheriff's Office says only that Coltral suffered a “medical emergency” and later died at Regional One Hospital. That is all they have said.", "attribution": ""}, {"name": "Courtney Berry", "dod": "Mar 30, 2025", "age": "36", "race": "", "sex": "Male", "cause": "Sickness", "sickness": "aortic dissection due to medial degeneration of the aortic wall, with atherosclerotic cardiovascular disease contributing condition", "drugs": "", "location": "Hospital after transfer", "mh": "", "links": [], "card": "Courtney was discovered unresponsive in a restroom. Officials said lifesaving tactics were used by staff and Memphis Fire Department paramedics. He was taken to Regional One Health in critical condition, where he later dead.\n\nHe was a loving father of two who had an infectious laugh and will be missed by everyone who knew him.", "notes": "Courtney Berry passed due to aortic dissection due to medial degeneration of the aortic wall, with atherosclerotic cardiovascular disease contributing condition. (Died on March 30, 2025)", "memorial": "Courtney was a loving father of two with an infectious laugh, missed by everyone who knew him.", "attribution": ""}, {"name": "Corey Jackson", "dod": "Nov 07, 2020", "age": "", "race": "", "sex": "", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Jackson was found unresponsive in the shower at the jail. A deputy advised at the time that his death might be related to fentanyl exposure. A urine screen found that he was positive for cocaine, fentanyl and THC.", "notes": "Jackson was found unresponsive in the shower at the jail. A deputy advised at the time that his death might be related to fentanyl exposure.", "memorial": "Corey was found unresponsive in the shower at the jail. A deputy said at the time it might be linked to fentanyl exposure; a urine screen was positive for cocaine, fentanyl, and THC.", "attribution": ""}, {"name": "Dalton Goddard", "dod": "Oct 29, 2025", "age": "24", "race": "White", "sex": "Male", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Dalton was found unresponsive in his cell at 201 Poplar by guards and was pronounced dead by Memphis Fire Department.\n\n“Through all the hardship, his heart remained the same: giving, caring, loyal, and full of love for his family and friends. He loved deeply, lived fully, and left a lasting mark on everyone who knew him.”", "notes": "Goddard was found unresponsive in his cell at 201 Poplar by guards, then taken to Regional One where he was pronounced dead. The cause was determined to be acute methamphetamine toxicity, though his autopsy does not show evidenc of this; with contributing hypertensive cardiovascular disease. Through all the hardship, his heart remained the same: giving, caring, loyal, and full of love for his family and friends. He loved deeply, lived fully, and left a lasting mark on everyone who knew him.", "memorial": "“Through all the hardship, his heart remained the same: giving, caring, loyal, and full of love for his family and friends. He loved deeply, lived fully, and left a lasting mark on everyone who knew him.”", "attribution": "— a loved one"}, {"name": "Daniel Neal", "dod": "May 28, 2025", "age": "41", "race": "", "sex": "", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Daniel died by suicide.", "notes": "Daniel Neal passed due to suicide. (Died in May 2025)", "memorial": "Daniel died by suicide.", "attribution": ""}, {"name": "Darian Nolen", "dod": "Feb 06, 2025", "age": "33", "race": "", "sex": "", "cause": "Overdose", "sickness": "", "drugs": "fentanyl", "location": "Hospital after transfer", "mh": "Mental status change prior to death", "links": ["https://www.commercialappeal.com/story/news/local/2025/02/07/four-inmates-die-shelby-county-jail/78344326007/"], "card": "Darian died due to fentanyl toxicity and seizure disorder.", "notes": "Darian Nolen passed due to fentanyl toxicity and seizure disorder. (Died on Feb. 6, 2025) \"One inmate had a \"mental status change\" just after 6:45 p.m. Thursday, officials said. That inmate was taken to Regional One Health in non-critical condition, Shelby County Sheriff Floyd Bonner said during a Friday night press conference, and was pronounced dead at 9:28 p.m. the same day.\"", "memorial": "Darian died of fentanyl toxicity and a seizure disorder, hours after a “mental status change” in his cell.", "attribution": ""}, {"name": "Darin Crawford", "dod": "Feb 07, 2025", "age": "57", "race": "", "sex": "", "cause": "Sickness", "sickness": "pneumonia", "drugs": "", "location": "Hospital after transfer", "mh": "", "links": ["https://www.legacy.com/us/obituaries/dailymemphian/name/darin-crawford-obituary?id=57652298", "https://www.commercialappeal.com/story/news/local/2025/02/07/four-inmates-die-shelby-county-jail/78344326007/"], "card": "Darin died due to pneumonia.\n\nHe was described by a loved one as “A quiet and beautiful soul.”", "notes": "Darin Crawford passed due to pneumonia. (Died on Feb. 7, 2025) A loved one reported \"He was a quiet and beautiful soul.\" \"A second inmate was found unresponsive in his cell at 5:30 a.m. Friday. Bonner said he was taken to Methodist University Hospital by Memphis Fire Department personnel and was pronounced dead at 5:39 p.m. Friday.\"", "memorial": "“A quiet and beautiful soul,” a loved one said of Darin, who died of pneumonia.", "attribution": "— a loved one"}, {"name": "Darrell Tyrone Young", "dod": "2025", "age": "63", "race": "", "sex": "", "cause": "Sickness", "sickness": "complications of small bowel necrosis, as a consequence of hypertensive and atherosclerotic cardiovascular disease", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Darrell died due to complications of small bowel necrosis, as a consequence of hypertensive and atherosclerotic cardiovascular disease.\n\nThe specific date of his death is unknown.", "notes": "Darrell Tyrone Young passed due to complications of small bowel necrosis, as a consequence of hypertensive and atherosclerotic cardiovascular disease.", "memorial": "Darrell died of a bowel obstruction, a consequence of untreated cardiovascular disease. The date of his death is not even known.", "attribution": ""}, {"name": "Deion Byrd", "dod": "Oct 26, 2023", "age": "25", "race": "", "sex": "", "cause": "Violence", "sickness": "", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": ["https://www.fox13memphis.com/news/it-dont-make-sense-to-me-mother-of-deadly-stabbing-victim-at-201-poplar-speaks/article_3c3b4eee-7473-11ee-82ba-73c0061b5542.html", "https://www.actionnews5.com/2023/11/10/family-holds-funeral-man-killed-court/"], "card": "Deion was stabbed by another inmate inside the holding area at 201 Poplar. He died at a nearby hospital hours later.\n\nHis mother stated it took almost six hours for the sheriff's office to call. His girlfriend reported she was devastated to hear of his death, “I feel like my whole world is torn, I feel like I can't think, I can't breathe, I'm devastated.”\n\nHe was lovable, happy, humorous, playful, and always willing to lend a helping hand to anyone who needed it.", "notes": "Deion Byrd was stabbed by another inmate inside the holding area at 201 Poplar. He died at a nearby hospital hours later. \"Laquita Byrd (mother) said she first heard the news from her son's attorney, but it took almost six hours for the sheriff's office to call.\" \"I’m (expletive) devastated. I feel like my whole world is torn, I feel like I can’t think, I can’t breathe, I’m devastated,” she (Latonia Moment, his girlfriend) said. \"He was loveable, he was my baby, he had his hiccups, but he was happy, jokeful, playful, if he could help someone, he would,” she (mother) said. “His life didn’t deserve to be taken like that.\" Additional claims by Bonner on this case:", "memorial": "Deion was lovable, happy, humorous, and playful — always willing to lend a helping hand to anyone who needed it. He was stabbed by another person held at 201 Poplar and died hours later; his mother said it took nearly six hours for the Sheriff's Office to call.", "attribution": ""}, {"name": "Demarcus Jarrett", "dod": "Jul 21, 2020", "age": "29", "race": "Black", "sex": "Male", "cause": "drug use contributing", "sickness": "Upper Gastrointestinal bleed of undetermined etiology with anticoagulant therapy", "drugs": "fentanyl; morphine; tramadol", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Demarcus was found unresponsive in his cell and taken to Regional One. He was found to have died due to an upper gastrointestinal hemorrhage of undetermined etiology. Contributing factors included anticoagulant therapy and fentanyl, morphine and tramadol toxicity.", "notes": "Jarrett was found unresponsive in his cell and taken to Regional One. He was found to have died due to an upper gastrointestinal hemorrhage of undetermined etiology. Contributing factors included anticoagulant therapy and fentanyl, morphine and tramadol toxicity.", "memorial": "Demarcus was found unresponsive in his cell and taken to Regional One, where he died of a gastrointestinal hemorrhage. Fentanyl, morphine, and tramadol in his system were listed as contributing factors.", "attribution": ""}, {"name": "Demarion Walker", "dod": "Oct 20, 2022", "age": "24", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Metastatic Poorly Differentiated Adenocarcinoma of the Rectum, contributing pyomyositis and COVID-19 infection", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Demarion died at Regional One, where he had been taken a day prior for medical complications reportedly due to COVID-19. He had a history of gastrointestinal cancer and COVID-19. He also had an infection in his right thigh. An autopsy noted a tumor mass in the rectum as well as multiple masses in his liver and a lymph node.", "notes": "Walker died at Regional One, where he had been taken a day prior for medical complications reportedly due to COVID-19. He had a history of gastrointestinal cancer and COVID-19. He also had an infection in his right thigh. An autopsy noted a tumor mass in the rectum as well as multiple masses in his liver and a lymph node.", "memorial": "Demarion was living with cancer and COVID-19, and had an untreated infection in his thigh. He was taken to Regional One a day before he died. He was 24.", "attribution": ""}, {"name": "Denny Fugatt", "dod": "Nov 03, 2021", "age": "46", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "Major depressive disorder; Prior suicide attempt", "links": ["https://www.highpointchapel.com/obituary/denny-fugatt"], "card": "Denny was found hanging in his cell at 201 Poplar, then taken to Regional One where he was pronounced dead. He reportedly had a history of major depressive disorder and a prior suicide attempt by hanging.\n\nHe could make anyone laugh and tried to do so every opportunity he got. He highly prized his family; he loved to tell the story of how he met his best friend and soulmate. He always looked for an opportunity to brag on any one of his children. Denny had many friends and never met a person he couldn't find something in common with.", "notes": "Fugatt was found hanging in his cell at 201 Poplar, then taken to Regional One where he was pronounced dead. He reportedly had a history of major depressive disorder and a prior suicide attempt by hanging. Obituary with a notable character description:", "memorial": "Denny could make anyone laugh, and tried to at every opportunity. He prized his family above all, loved to tell the story of how he met his best friend and soulmate, and always found a way to brag on his children. He never met a person he couldn't find something in common with.", "attribution": ""}, {"name": "Desmond Shipp", "dod": "Jun 14, 2022", "age": "43", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Hypertensive cardiovascular disease and degenerative valve disease", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Desmond was in jail when he began having nausea, vomiting and diarrhea. He was taken to Regional One with cardiogenic shock, sepsis, a history of heart failure, hypertension and polysubstance abuse.", "notes": "Shipp was in jail when he began having nausea, vomiting and diarrhea. He was taken to Regional One with cardiogenic shock, sepsis, a history of heart failure, hypertension and polysubstance abuse.", "memorial": "Desmond began vomiting with nausea and diarrhea in the jail. By the time he reached Regional One he was in cardiogenic shock and sepsis. He did not survive.", "attribution": ""}, {"name": "Donald Jones", "dod": "Jan 01, 2018", "age": "63", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Ischemic bowel due to volvulus due to complications of colon cancer", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Donald was discovered unresponsive in his bunk in an ambulatory medical unit of the jail. He was taken to Regional One, where he was declared dead. He had a history of colon cancer.", "notes": "Jones was discovered unresponsive in his bunk in an ambulatory medical unit of the jail. He was taken to Regional One, where he was declared dead. He had a history of colon cancer.", "memorial": "Donald, who was living with colon cancer, was found unresponsive in his bunk in the jail's medical unit. He was pronounced dead at Regional One. He was 63.", "attribution": ""}, {"name": "George Declue", "dod": "Jan 09, 2022", "age": "56", "race": "White", "sex": "Male", "cause": "Sickness", "sickness": "Hypertensive cardiovascular disease", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "George was found unresponsive in his holding cell 10 hours after being booked into the jail. The cause of death was determined to be hypertensive cardiovascular disease. Evidence of injury was found, including blunt trauma of the head.", "notes": "Declue was found unresponsive in his holding cell 10 hours after being booked into the jail. The", "memorial": "George was found dead in his holding cell ten hours after being booked. His autopsy noted blunt-force trauma to his head.", "attribution": ""}, {"name": "Gershun Freeman", "dod": "Oct 05, 2022", "age": "33", "race": "Black", "sex": "Male", "cause": "Officer violence", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "Psychotic disorder", "links": [], "card": "Gershun was involved in a physical altercation with officers and eventually restrained. He had a cardiac arrest and CPR was initiated until he was pronounced dead at the scene. His autopsy revealed multiple contusions, and a scalp laceration. Freeman's family has sued Shelby County over his death, and the lawsuit is ongoing.", "notes": "Freeman was involved in a physical altercation with officers and eventually restrained. He had a cardiac arrest and CPR was initiated until he was pronounced dead at the scene. His autopsy revealed multiple contusions, a scalp laceration and atherosclerotic cardiovascular disease. Freeman’s family has sued Shelby County over his death, and the lawsuit is ongoing.", "memorial": "Gershun was in a mental health crisis when officers restrained him. He went into cardiac arrest and was pronounced dead at the scene; his autopsy found multiple contusions and a scalp laceration. His family has sued Shelby County, and the case is ongoing.", "attribution": ""}, {"name": "James Owens", "dod": "Oct 19, 2019", "age": "32", "race": "White", "sex": "Male", "cause": "Sickness", "sickness": "Hypertensive cardiovascular disease status post tricuspid valve repair", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Owens was discovered unresponsive in his cell. His death was determined to be due to acute bacterial pneumonia and pyelonephritis, contributing to hypertensive cardiovascular disease status after a tricuspid valve repair.", "notes": "Owens was discovered unresponsive in his cell. His death was determined to be due to acute bacterial pneumonia and pyelonephritis, contributing to hypertensive cardiovascular disease status after a tricuspid valve repair.", "memorial": "James was found unresponsive in his cell. He died of bacterial pneumonia and a kidney infection, on top of untreated heart disease.", "attribution": ""}, {"name": "James Wilkes", "dod": "Feb 12, 2022", "age": "34", "race": "White", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "fentanyl", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "Wilkes was found unresponsive at 201 Poplar, then confirmed dead. The cause was determined to be fentanyl toxicity.", "notes": "Wilkes was found unresponsive at 201 Poplar, then confirmed dead. The cause was determined to be fentanyl toxicity.", "memorial": "James died of fentanyl toxicity, found unresponsive at 201 Poplar.", "attribution": ""}, {"name": "Jeffrey Ferrell", "dod": "Aug 19, 2019", "age": "49", "race": "White", "sex": "Male", "cause": "Sickness", "sickness": "Atherosclerotic and hypertensive cardiovascular disease", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Ferrell collapsed while playing basketball at 201 Poplar, then was taken to Regional One and pronounced dead. A note in his autopsy says, “BB in heat—heat stroke?”", "notes": "Ferrell collapsed while playing basketball at 201 Poplar, then was taken to Regional One and pronounced dead. A note in his autopsy says, “BB in heat—heat stroke?”", "memorial": "Jeffrey collapsed while playing basketball at 201 Poplar and was pronounced dead at Regional One. A handwritten note in his autopsy asks whether the heat killed him: “BB in heat — heat stroke?”", "attribution": ""}, {"name": "Jerome Givhan", "dod": "Feb 20, 2018", "age": "53", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Peritonitis due to perforated duodenal ulcer", "drugs": "", "location": "Methodist University Hospital (after transfer from Shelby County Jail)", "mh": "Psychological problems", "links": [], "card": "Givhan was discovered unresponsive in his cell, then taken to Methodist University Hospital. He had a history of hypertension, diabetes, mellitus, and obesity.", "notes": "Givhan was discovered unresponsive in his cell, then taken to Methodist University Hospital. He had a history of hypertension, diabetes, mellitus, obesity and psychological problems.", "memorial": "Jerome was found unresponsive in his cell and taken to Methodist University Hospital. He had been living with hypertension, diabetes, and obesity.", "attribution": ""}, {"name": "Jerome Mimes", "dod": "Jul 22, 2024", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Jerome Mimes was pronounced dead by Memphis Fire Department paramedics. No other details about his death are available.", "notes": "", "memorial": "Jerome was pronounced dead by paramedics. No other details about his death have ever been made available.", "attribution": ""}, {"name": "Jonathan Anguiano", "dod": "Nov 23, 2021", "age": "19", "race": "White", "sex": "Male", "cause": "Unknown", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Anguiano was discovered in the shower at 201 Poplar, then taken to Regional One where he was found to have a head/brain injury. Sheriff's office employees said he had been alone in the shower and fell, striking his head. An autopsy said the cause of his death could not be determined.", "notes": "Anguiano was discovered in the shower at 201 Poplar, then taken to Regional One where he was found to have a head/brain injury. Sheriff's office employees said he had been alone in the shower and fell, striking his head. An autopsy said the cause of his death could not be determined.", "memorial": "Jonathan, 19, was found in the shower at 201 Poplar with a brain injury. The Sheriff's Office said he was alone and fell. His autopsy could not determine how he died.", "attribution": ""}, {"name": "Joseph Johnson", "dod": "Oct 01, 2020", "age": "64", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Metastatic malignant neoplasm of the lung, contributing cirrhosis, chronic obstructive pulmonary disease, hypertensive cardiovascular disease", "drugs": "", "location": "Methodist University Hospital (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Johnson was taken to Methodist University Hospital from jail due to respiratory issues. He had a history of lung cancer, COPD and liver cirrhosis.", "notes": "Johnson was taken to Methodist University Hospital from jail due to respiratory issues. He had a history of lung cancer, COPD and liver cirrhosis.", "memorial": "Joseph was living with lung cancer, COPD, and cirrhosis. He was taken from the jail to Methodist University Hospital with breathing problems, and died there. He was 64.", "attribution": ""}, {"name": "Justin Brewer", "dod": "Mar 14, 2019", "age": "33", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "Brewer was found hanging in his cell at 201 Poplar and pronounced dead later that day.", "notes": "Brewer was found hanging in his cell at 201 Poplar and pronounced brain dead later that day.", "memorial": "Justin died by suicide, found hanging in his cell at 201 Poplar. He was pronounced dead later that day.", "attribution": ""}, {"name": "Justin Lee Segerson", "dod": "Jan 31, 2025", "age": "", "race": "", "sex": "", "cause": "Overdose", "sickness": "", "drugs": "fentanyl", "location": "Hospital after transfer", "mh": "", "links": ["https://www.commercialappeal.com/story/news/local/2025/02/07/four-inmates-die-shelby-county-jail/78344326007/"], "card": "Just after 10 p.m. on Jan. 30, Justin Segerson was found “unresponsive” in his cell. Segerson was taken to the hospital and died hours later. Segerson's death, Buckner said during a Feb. 3 press conference, was from an apparent fentanyl overdose.", "notes": "Justin Lee Segerson passed due to a probable fentanyl toxicity. (Died in January 2025) \"Multiple corrections officers have also been indicted over the last few weeks for bringing contraband into the jail. Just after 10 p.m. on Jan. 30, 44-year-old Justin Segerson was found \"unresponsive\" in his cell. Segerson was taken to the hospital and died hours later. Segerson's death, Buckner said during a Feb. 3 press conference, was from an apparent fentanyl overdose. Buckner did not say how the drugs were brought into the jail and did not link the contraband to corrections deputies.\"", "memorial": "Justin was found unresponsive in his cell late one January night and died hours later at the hospital, of an apparent fentanyl overdose. Corrections officers were indicted around the same time for bringing contraband into the jail.", "attribution": ""}, {"name": "Kenneth Melton", "dod": "May 01, 2021", "age": "55", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Melton was found hanging in his cell at 201 Poplar, then taken to Regional One where he was pronounced dead.", "notes": "Melton was found hanging in his cell at 201 Poplar, then taken to Regional One where he was pronounced dead.", "memorial": "Kenneth died by suicide, found hanging in his cell at 201 Poplar. He was pronounced dead at Regional One.", "attribution": ""}, {"name": "Kevin Wright", "dod": "May 31, 2024", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Wright was found hanging in his cell at 201 Poplar.", "notes": "", "memorial": "Kevin was found hanging in his cell at 201 Poplar.", "attribution": ""}, {"name": "Kimberly Clark", "dod": "Aug 04, 2023", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Kimberly Clark was found unresponsive in her cell and was taken to Baptist Memorial Hospital, where she was pronounced dead.", "notes": "Only info I could find:", "memorial": "Kimberly was found unresponsive in her cell and taken to Baptist Memorial Hospital, where she was pronounced dead. Little else about her death has been made public.", "attribution": ""}, {"name": "Kristopher Miller", "dod": "Apr 15, 2021", "age": "33", "race": "Black", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Miller was found hanging from his cell door by a sheet, then taken to Regional One where he died.", "notes": "Miller was found hanging from his cell door by a sheet, then taken to Regional One where he died.", "memorial": "Kristopher died by suicide, found hanging from his cell door by a sheet. He was pronounced dead at Regional One.", "attribution": ""}, {"name": "Lamont Cummings", "dod": "Nov 25, 2021", "age": "59", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Gastrointestinal hemorrhage, cirrhosis and hypertensive and atherosclerotic cardiovascular disease", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Cummings was taken from the jail to Regional One for a gastrointestinal bleed, where he passed away. It is unclear what started the bleed.", "notes": "Cummings was taken from the jail to Regional One for a gastrointestinal bleed. He suffered from cirrhosis, Hepatitis C, diabetes and hypertension.", "memorial": "Lamont was taken from the jail to Regional One with a gastrointestinal bleed, where he died. What caused the bleeding was never explained.", "attribution": ""}, {"name": "Larry Gilliam", "dod": "Dec 14, 2018", "age": "63", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Hypertensive and atherosclerotic cardiovascular disease with contributing conditions pulmonary emphysema, diabetes mellitus", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "Gilliam died while in his cell at 201 Poplar, with the death determined to be caused by cardiovascular disease.", "notes": "Gilliam died at 201 Poplar, with the death determined to be caused by hypertensive and atherosclerotic cardiovascular disease.", "memorial": "Larry died in his cell at 201 Poplar of cardiovascular disease. He was 63.", "attribution": ""}, {"name": "Lawrence Sumlin", "dod": "Nov 22, 2024", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Mr. Sumlin was in the jail's in-take area when he died.", "notes": "", "memorial": "Lawrence died in the jail's intake area. That is nearly all that has been made public about his death.", "attribution": ""}, {"name": "Leaudre Isabell", "dod": "Nov 04, 2022", "age": "24", "race": "Black", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Isabell was found hanging by a bedsheet in his cell, with his death ruled a suicide.", "notes": "Isabell was found hanging by a bedsheet in his cell, with his death ruled a suicide.", "memorial": "Leaudre died by suicide, found hanging by a bedsheet in his cell. He was 24.", "attribution": ""}, {"name": "Malcolm Ford", "dod": "Jan 26, 2022", "age": "39", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Bronchopneumonia", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "Schizophrenia; Bipolar disorder; Suicidal ideation", "links": [], "card": "Ford died at Regional One after being admitted the day prior for extreme weight loss. He had stopped talking four weeks before admission and stopped eating two weeks prior to admission.", "notes": "Ford died at Regional One after being admitted the day prior for extreme weight loss. He had stopped talking four weeks before admission and stopped eating two weeks prior to admission. He had a history of schizophrenia, bipolar disorder, substance use and suicidal ideation.", "memorial": "Malcolm stopped speaking a month before he died, and stopped eating two weeks before that. He was admitted to Regional One for extreme weight loss and died the next day. He lived with schizophrenia and bipolar disorder. He was 39.", "attribution": ""}, {"name": "Marcell Hutton", "dod": "Dec 21, 2025", "age": "", "race": "", "sex": "", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Marcell Hutton was found unresponsive in his cell.", "notes": "Found unresponsive in his cell.", "memorial": "The jail's record says only that Marcell was found unresponsive in his cell. Nothing more has been made public.", "attribution": ""}, {"name": "Martin Perez-Estrada", "dod": "Oct 04, 2023", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Perez-Estrada was reported to have died by suicide.", "notes": "Only info online that is not his crime:", "memorial": "Martin was reported to have died by suicide.", "attribution": ""}, {"name": "Michael McCabe", "dod": "Jul 17, 2020", "age": "36", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "McCabe was found hanging in his cell at 201 Poplar, a death ruled a suicide.", "notes": "McCabe was found hanging in his cell at 201 Poplar, a death ruled a suicide.", "memorial": "Michael died by suicide, found hanging in his cell at 201 Poplar.", "attribution": ""}, {"name": "Nicholas Dancy", "dod": "Aug 10, 2021", "age": "63", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Acute respiratory distress syndrome and interstitial pneumonia due to COVID-19. Atherosclerotic cardiovascular disease and chronic obstructive pulmonary disease were contributing factors", "drugs": "", "location": "Shelby County Jail (201 Poplar)", "mh": "", "links": [], "card": "Nicholas Dancy was found unresponsive in his cell.", "notes": "Dancy was found unresponsive in his cell at 201 Poplar.", "memorial": "Nicholas was found unresponsive in his cell. He died of COVID-19 that developed into respiratory failure, with chronic lung and heart disease contributing. He was 63.", "attribution": ""}, {"name": "Ramon McGhee", "dod": "Jan 01, 2024", "age": "42", "race": "Black", "sex": "", "cause": "Sickness", "sickness": "An independent autopsy determined that starvation and dehydration were major contributing factors to his death", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "McGhee died from severe neglect with malnutrition, dehydration, severe body insect infestation(s) and complications.\n\nRamon McGhee “loved to draw, and loved to dance to the oldies like James Brown,” his mother said, “He was a hard-working person, and he always wanted to help people when he saw them in trouble.”", "notes": "Condition at Discovery: McGhee was found covered in extensive insect bites from a severe bed bug and lice infestation, according to reports from multiple sources including Action News 5 and the Commercial Appeal. Legal Proceedings: His mother filed a lawsuit against Shelby County and its healthcare provider for what was characterized as \"severe neglect.\" The case went to trial on September 21, 2026, before U.S. District Judge Mark Norris. Attorney Ben Crump represented the family. Official Response: The Shelby County Sheriff's Office called the death \"completely unacceptable,\" acknowledging the disturbing conditions of his confinement.", "memorial": "“He loved to draw, and loved to dance to the oldies, like James Brown,” his mother said. “He was a hard-working person, and he always wanted to help people when he saw them in trouble.” Ramon died of severe neglect.", "attribution": "— his mother"}, {"name": "Richard Higgs", "dod": "Feb 22, 2021", "age": "58", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Complications of metastatic adenocarcinoma of the prostate", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Higgs died at Regional One due to complications of a metastatic adenocarcinoma. A contributory cause was atherosclerotic cardiovascular disease.", "notes": "Higgs died at Regional One due to complications of metastatic adenocarcinoma of the prostate. A contributory cause was atherosclerotic cardiovascular disease.", "memorial": "Richard was living with cancer when he died at Regional One. He was 58.", "attribution": ""}, {"name": "Richard Willingham", "dod": "Jul 15, 2020", "age": "46", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Pulmonary thromboembolism due to deep vein thrombosis of the left leg", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Willingham was in a cell alone when he began to have difficulty breathing. He was taken to Regional One where he died. The cause was pulmonary thromboembolism due to deep vein thrombosis of the left leg.", "notes": "Willingham was in a cell alone when he began to have difficulty breathing. He was taken to Regional One where he died. The cause was pulmonary thromboembolism due to deep vein thrombosis of the left leg. Contributing causes included obesity, hypertensive cardiovascular disease and COVID-19.", "memorial": "Richard was alone in his cell when he began struggling to breathe. He was taken to Regional One and died of a blood clot in his lungs.", "attribution": ""}, {"name": "Robert Turner", "dod": "Oct 19, 2021", "age": "59", "race": "White", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Turner was found hanging in his cell, then taken to a hospital where he was pronounced dead.\n\n“I can't help but feel extremely hurt angry and betrayed by our system who should have been taking better care of my father and making sure he got the mental health help he so much needed. I feel like I didn't get enough time with him. Rest in peace Dad.” – Jessica Turner", "notes": "Turner was found hanging in his cell, then taken to a hospital where he was pronounced dead.", "memorial": "“I can't help but feel hurt, angry, and betrayed by a system that should have been taking better care of my father and making sure he got the mental health help he so badly needed. I feel like I didn't get enough time with him. Rest in peace, Dad.”", "attribution": "— Jessica Turner, his daughter"}, {"name": "Rockez McDaniel", "dod": "Jul 28, 2025", "age": "", "race": "", "sex": "", "cause": "Officer violence", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Rockez McDaniel's cause and manner of death was undetermined per the medical examiner. He died while in a mental health crisis.\n\n“I miss my brother so much, he didn't deserve any of this.”", "notes": "Rockez McDaniel's cause and manner of death was undetermined per the medical examiner. (Died in July 2025). UPDATE- Per his autopsy, the", "memorial": "“I miss my brother so much. He didn't deserve any of this.” Rockez died while in a mental health crisis.", "attribution": "— a loved one"}, {"name": "Roy Dunbar", "dod": "Jan 30, 2018", "age": "50", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Lobar pneumonia and atherosclerotic coronary heart disease", "drugs": "", "location": "Methodist University Hospital (after transfer from Shelby County Jail)", "mh": "", "links": [], "card": "Dunbar was found unresponsive in his cell, then taken to Methodist University Hospital.", "notes": "Dunbar was found unresponsive in his cell, then taken to Methodist University Hospital. The", "memorial": "Roy was found unresponsive in his cell and taken to Methodist University Hospital. He died of pneumonia and heart disease. He was 50.", "attribution": ""}, {"name": "Sam Carr", "dod": "Dec 27, 2019", "age": "60", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Complications of metastatic carcinoma of the urinary bladder", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Carr “became ill” while at 201 Poplar, then was taken to Regional One where he died.", "notes": "Carr became ill while at 201 Poplar, then was taken to Regional One where he died. He had a history of bladder cancer.", "memorial": "Sam became ill at 201 Poplar and was taken to Regional One, where he died of complications from bladder cancer. He was 60.", "attribution": ""}, {"name": "Santrez Traylor", "dod": "Oct 13, 2018", "age": "34", "race": "Black", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Traylor was discovered hanging from his bunk by a bed sheet in 201 Poplar.", "notes": "Traylor was discovered hanging from his bunk by a bed sheet in 201 Poplar. He was taken to Regional One and was declared dead by asphyxia due to hanging.", "memorial": "Santrez died by suicide, found hanging from his bunk by a bedsheet at 201 Poplar.", "attribution": ""}, {"name": "Sherman Weakley", "dod": "Feb 01, 2025", "age": "", "race": "", "sex": "", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": ["https://www.commercialappeal.com/story/news/local/2025/02/07/four-inmates-die-shelby-county-jail/78344326007/"], "card": "A number of cell door locks at the jail have led to inmates being able to roam their pods. In the early hours of Feb. 1, 22-year-old Sherman Weakley died in an apparent suicide outside of his cell.", "notes": "Sherman Weakley passed due to suicide. \"A number of cell door locks at the jail have led to inmates being able to roam their pods. In the early hours of Feb. 1, 22-year-old Sherman Weakley died in an apparent suicide outside of his cell. Weakley, according to Chief Deputy Anthony Buckner during a Feb. 3 press conference, left behind a suicide note that did not point to the jail's conditions as the reason for his suicide.\"", "memorial": "Sherman, 22, died by suicide in the early hours of the morning — able to move through his pod because a number of the jail's cell locks were broken.", "attribution": ""}, {"name": "Stanley Campbell", "dod": "Sep 06, 2022", "age": "64", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Hypertensive and atherosclerotic cardiovascular disease. Contributing causes were chronic obstructive pulmonary disease and obesity", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Campbell was at 201 Poplar when he complained of chest pain on Sept. 3, 2022. He was taken to Regional One, where he died.", "notes": "Campbell was at 201 Poplar when he complained of chest pain on Sept. 3, 2022. He was taken to Regional One, where he died. His", "memorial": "Stanley complained of chest pain at 201 Poplar and was taken to Regional One, where he died of heart disease. He was 64.", "attribution": ""}, {"name": "Steven Gomez", "dod": "Jul 02, 2018", "age": "20", "race": "White", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "methamphetamine", "location": "Shelby County Jail", "mh": "", "links": [], "card": "When Gomez was taken into sheriff's office custody, it was reported that he had ingested drugs. He was taken to a hospital and died a few days after being resuscitated. According to a lawsuit, Gomez ingested the drugs in the backseat of a deputy's car and was first taken to jail, not the hospital.", "notes": "When Gomez was taken into sheriff’s office custody, it was reported that he had ingested drugs. He was taken to a hospital and died a few days after being resuscitated. According to a lawsuit, Gomez ingested the drugs in the backseat of a deputy’s car and was first taken to jail, not the hospital. The lawsuit is currently on appeal.", "memorial": "Steven, 20, was taken into custody after reportedly ingesting drugs. According to a lawsuit, deputies took him to jail rather than a hospital first. He was resuscitated but died days later.", "attribution": ""}, {"name": "Tiffany Dukes", "dod": "Nov 17, 2025", "age": "", "race": "", "sex": "", "cause": "Under investigation", "sickness": "", "drugs": "", "location": "Regional One after transfer", "mh": "", "links": [], "card": "“Mother, sister, aunt, grandmother, and friend who was a beautiful and peaceful soul.”", "notes": "", "memorial": "“A mother, sister, aunt, grandmother, and friend — a beautiful and peaceful soul.”", "attribution": "— a loved one"}, {"name": "Timothy Black", "dod": "Dec 20, 2020", "age": "21", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Natural complications of acute myeloid leukemia", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail at 201 Poplar)", "mh": "", "links": [], "card": "Black was taken from 201 Poplar first to Regional One and later to a hospital, where he died of “natural complications”.", "notes": "Black was taken from 201 Poplar first to Regional One and later to a hospital, where he died of natural complications of acute myeloid leukemia.", "memorial": "Timothy, 21, was taken from 201 Poplar to the hospital, where he died of complications from acute myeloid leukemia.", "attribution": ""}, {"name": "Tommy Young", "dod": "Feb 15, 2020", "age": "32", "race": "Black", "sex": "Male", "cause": "Suicide", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "Schizophrenia", "links": [], "card": "Young was found unresponsive in his cell, hanging from a torn bedsheet tied to a bar in the cell.", "notes": "Young was found unresponsive in his cell, hanging from a torn bedsheet tied to a bar in the cell. Notes indicate he was diagnosed with schizophrenia.", "memorial": "Tommy died by suicide, found hanging from a torn bedsheet in his cell. He lived with schizophrenia.", "attribution": ""}, {"name": "Tracy Gill", "dod": "Jan 12, 2022", "age": "29", "race": "Black", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "fentanyl", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Gill was found unresponsive in jail by his cellmate. His death was a suspected overdose and determined to be caused by acute fentanyl intoxication.", "notes": "Gill was found unresponsive in jail by his cellmate. His death was a suspected overdose and determined to be caused by acute fentanyl intoxication. He had a history of substance use.", "memorial": "Tracy was found unresponsive by his cellmate and died of a fentanyl overdose. He was 29.", "attribution": ""}, {"name": "Tyras Watkins", "dod": "Feb 10, 2022", "age": "45", "race": "Black", "sex": "Male", "cause": "Sickness", "sickness": "Bronchopneumonia, with contributing hypertensive cardiovascular disease with diabetes mellites", "drugs": "", "location": "Regional One (after transfer from Shelby County Jail)", "mh": "Psychosis", "links": [], "card": "According to his autopsy, Watkins had a history of psychosis and medicine non-compliance and had recently refused to eat for several weeks before being taken to Regional One, where he died.", "notes": "According to his autopsy, Watkins had a history of psychosis and medicine non-compliance and had recently refused to eat for several weeks before being taken to Regional One, where he died.", "memorial": "Tyras lived with psychosis and had refused to eat for weeks before he was taken to Regional One, where he died of pneumonia. He was 45.", "attribution": ""}, {"name": "Wesley Joyner", "dod": "Dec 17, 2024", "age": "29", "race": "White", "sex": "Male", "cause": "(found unresponsive)", "sickness": "", "drugs": "", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Wesley was the embodiment of love, touching the hearts of everyone who knew him. His kindness, compassion, and unwavering love for family and friends will be forever cherished. If you knew him, you know.", "notes": "Found unresponsive in his cell.", "memorial": "Wesley was the embodiment of love, touching the hearts of everyone who knew him. His kindness, compassion, and unwavering love for family and friends will be forever cherished. If you knew him, you know.", "attribution": ""}, {"name": "William Trentham", "dod": "Nov 22, 2021", "age": "40", "race": "White", "sex": "Male", "cause": "Overdose", "sickness": "", "drugs": "fentanyl; mitragynine; chlordiazepoxide", "location": "Shelby County Jail", "mh": "", "links": [], "card": "Trentham was found unresponsive in his cell. The cause of death was determined to be fentanyl.", "notes": "Trentham was found unresponsive in his cell. The", "memorial": "William died of a fentanyl overdose, found unresponsive in his cell.", "attribution": ""}];
+/* placeholder illustration */
+function portraitSVG(){
+  return `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="36" r="19" fill="#8a7a5e"/>
+    <path d="M18 92c0-19 14-31 32-31s32 12 32 31" fill="#8a7a5e"/>
+  </svg>`;
+}
+
+/* hover teaser — the improved memorial line (already tight), with attribution appended if a quote */
+function cardLine(p){
+  let t = (p.memorial && p.memorial.trim()) ? p.memorial.trim() : '';
+  if(!t) return `${p.name} died in the custody of the Shelby County Jail. Their story is still being gathered.`;
+  if(t.length>250) t = t.slice(0,247)+'…';
+  return t;
+}
+
+/* memorial grid */
+const grid = document.getElementById('grid');
+PEOPLE.forEach((p,i)=>{
+  const el=document.createElement('div');
+  el.className='person';
+  el.onclick=()=>openProfile(i);
+  const attribHover = p.attribution ? `<div class="cl-attrib">${p.attribution}</div>` : '';
+  el.innerHTML=`
+    <div class="portrait">${portraitSVG()}<span class="ph-label">Illustration to come</span></div>
+    <div class="p-body">
+      <div class="p-name">${p.name}</div>
+      <div class="p-meta">
+        <div class="row"><span class="k">Age</span><span class="v">${p.age||'—'}</span></div>
+        <div class="row"><span class="k">Cause</span><span class="v">${p.cause||'—'}</span></div>
+        <div class="row"><span class="k">Died</span><span class="v">${p.dod||'—'}</span></div>
+        <div class="row"><span class="k">Held</span><span class="v">${shortLoc(p.location)}</span></div>
+      </div>
+    </div>
+    <div class="cardlang">
+      <div class="cl-quote">${cardLine(p)}</div>
+      ${attribHover}
+      <div class="cl-tag">Click to remember ${p.name.split(' ')[0]}</div>
+    </div>`;
+  grid.appendChild(el);
+});
+
+function shortLoc(l){
+  if(!l) return 'Shelby County Jail';
+  if(l.includes('Regional One')) return 'Regional One (after transfer)';
+  if(l.includes('Methodist')) return 'Methodist (after transfer)';
+  if(l.toLowerCase().includes('baptist')) return 'Baptist Memorial (after transfer)';
+  if(l.toLowerCase().includes('hospital')) return 'Hospital (after transfer)';
+  if(l.includes('201 Poplar')||l.startsWith('Shelby')) return 'Shelby County Jail';
+  return l.length>34?l.slice(0,32)+'…':l;
+}
+
+/* profile overlay */
+function openProfile(i){
+  const p=PEOPLE[i];
+  const details=[
+    ['Age', p.age||'—'],
+    ['Date of death', p.dod||'Under reconciliation'],
+    ['Cause of death', p.cause||'Under investigation'],
+    ['Where they were held', p.location||'Shelby County Jail'],
+    ['Case status', 'Pending — awaiting trial'],
+    ['Race', p.race||'—'],
+    ['Sex', p.sex||'—'],
+    ['Documented mental health', p.mh||'None recorded'],
+  ];
+  const detailHTML=details.map(d=>`<div class="d"><span class="k">${d[0]}</span><span class="v">${d[1]}</span></div>`).join('');
+
+  // improved memorial text drives "In their memory"; attribution rendered beneath
+  let summaryHTML;
+  if(p.memorial && p.memorial.trim()){
+    summaryHTML = `<p>${p.memorial.trim()}</p>`;
+    if(p.attribution) summaryHTML += `<p class="attrib">${p.attribution}</p>`;
+  } else {
+    summaryHTML=`<p class="none">A fuller account of ${p.name.split(' ')[0]}'s life is still being gathered. If you knew ${p.name.split(' ')[0]}, we would be honored to include your words.</p>`;
+  }
+
+  const links=(p.links&&p.links.length)
+    ? `<div class="rlabel" style="margin-top:28px">Read more</div><div class="link-btns">${p.links.map(l=>`<a href="${l}" target="_blank" rel="noopener">${linkLabel(l)} <span>↗</span></a>`).join('')}</div>`
+    : '';
+
+  document.getElementById('profile').innerHTML=`
+    <div class="profile-top">
+      <button class="back-btn" onclick="closeProfile()">‹ Back to the memorial</button>
+      <button class="close-x" onclick="closeProfile()">×</button>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-left">
+        <div class="profile-portrait">${portraitSVG()}<span class="ph-label">Illustration to come</span></div>
+        <h2>${p.name}</h2>
+        <div class="yrs">${p.age?p.age+' years old':'Age being confirmed'}</div>
+        <div class="detail-list">${detailHTML}</div>
+      </div>
+      <div class="profile-right">
+        <div class="rlabel">In their memory</div>
+        <div class="summary">${summaryHTML}</div>
+        ${links}
+        <div class="profile-care">These details come from public records, obituaries, and reporting. If you are a loved one and something here is wrong or missing, please reach out — this belongs to the people who knew ${p.name.split(' ')[0]} best.</div>
+      </div>
+    </div>`;
+  const ov=document.getElementById('overlay');
+  ov.classList.add('open'); document.body.classList.add('locked'); ov.scrollTop=0;
+}
+function closeProfile(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.classList.remove('locked');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProfile()});
+
+/* ---- form modals ---- */
+function openModal(which){
+  const scrim=document.getElementById('modalScrim');
+  document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+  // reset both to form view
+  ['note','reach'].forEach(id=>{
+    document.getElementById(id+'-form').style.display='block';
+    document.getElementById(id+'-thanks').classList.remove('active');
+  });
+  document.querySelectorAll('.field-err').forEach(e=>e.classList.remove('show'));
+  const id = which==='note' ? 'modal-note' : 'modal-reach';
+  document.getElementById(id).classList.add('active');
+  scrim.classList.add('open');
+  document.body.classList.add('locked');
+  scrim.scrollTop=0;
+}
+function closeModal(){
+  document.getElementById('modalScrim').classList.remove('open');
+  document.body.classList.remove('locked');
+}
+function showThanks(id){
+  document.getElementById(id+'-form').style.display='none';
+  document.getElementById(id+'-thanks').classList.add('active');
+  document.getElementById('modalScrim').scrollTop=0;
+}
+function err(id,on){ document.getElementById(id).classList.toggle('show',on); }
+
+function submitNote(){
+  const text=document.getElementById('note-text').value.trim();
+  const consent=document.getElementById('note-consent').checked;
+  let ok=true;
+  err('note-text-err', !text); if(!text) ok=false;
+  err('note-consent-err', !consent); if(!consent) ok=false;
+  if(ok) showThanks('note');
+}
+function submitReach(){
+  const name=document.getElementById('reach-name').value.trim();
+  const email=document.getElementById('reach-email').value.trim();
+  const consent=document.getElementById('reach-consent').checked;
+  const emailOk=/^\S+@\S+\.\S+$/.test(email);
+  let ok=true;
+  err('reach-name-err', !name); if(!name) ok=false;
+  err('reach-email-err', !emailOk); if(!emailOk) ok=false;
+  err('reach-consent-err', !consent); if(!consent) ok=false;
+  if(ok) showThanks('reach');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+function linkLabel(url){
+  try{
+    const h=new URL(url).hostname.replace('www.','');
+    const map={'actionnews5.com':'Action News 5','commercialappeal.com':'The Commercial Appeal','fox13memphis.com':'FOX13 Memphis','legacy.com':'Obituary','highpointchapel.com':'Obituary','dailymemphian.com':'Daily Memphian'};
+    return map[h]||h;
+  }catch(e){return 'Read more'}
+}
+
+/* carousels */
+const RESOURCES=[
+  {src:'Just City',title:'The bail fund',desc:'How Just City helps people buy back the freedom they can\'t afford.'},
+  {src:'Explainer',title:'What "pretrial" means',desc:'Held, not convicted — why nearly everyone here was still legally innocent.'},
+  {src:'Follow the money',title:'Who the jail pays',desc:'The healthcare contract behind these deaths, and the results it buys.'},
+  {src:'Toolkit',title:'Your county commissioner',desc:'The 13 people who approve the jail\'s budget, and how to reach them.'},
+  {src:'For families',title:'Seeking answers',desc:'Records, support, and next steps for loved ones.'},
+];
+const NEWS=[
+  {src:'MLK50',title:'A year inside the Shelby County Jail',desc:'Brittany Brown\'s ongoing reporting on conditions and deaths.'},
+  {src:'The Commercial Appeal',title:'Four people die at the jail in one week',desc:'The February 2025 cluster that drew statewide attention.'},
+  {src:'Action News 5',title:'A second death within 72 hours',desc:'The community responds as the toll keeps climbing.'},
+  {src:'FOX13 Memphis',title:'A mother speaks after a killing at 201 Poplar',desc:'It took six hours for the sheriff\'s office to call her.'},
+  {src:'Coverage',title:'Memphis gathers for the vigil',desc:'The names, read aloud, five days before the election.'},
+];
+function fillStrip(id,items,isNews){
+  const el=document.getElementById(id);
+  items.forEach(it=>{
+    const a=document.createElement('a');
+    a.className='tile'; a.href='#';
+    a.innerHTML=`<div class="thumb"><span class="ph">${isNews?'Photo to come':'Image to come'}</span></div>
+      <div class="src">${it.src}</div><h3>${it.title}</h3><p>${it.desc}</p>`;
+    el.appendChild(a);
+  });
+}
+fillStrip('res',RESOURCES,false);
+fillStrip('news',NEWS,true);
+function scrollStrip(id,dir){
+  const el=document.getElementById(id);
+  el.scrollBy({left:dir*(el.clientWidth*0.7),behavior:'smooth'});
+}
+</script>
+</body>
+</html>
